@@ -38,7 +38,7 @@ nova:
 独立 Maven 工程：parent 固定为 `2.3.7.RELEASE`，不继承仓库根 POM，也不在根 reactor 里。
 
 ```bash
-# 仓库根目录：先安装 0.1.1 到本地仓库
+# 仓库根目录：改了源码时先安装 0.1.1 到本地仓库（未改动可跳过，直接从 Central 拉取）
 mvn -DskipTests install
 
 # 构建 + 冒烟测试（断言 /api/ai/chat/online 返回 code=0）
