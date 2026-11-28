@@ -29,7 +29,7 @@ nova:
   ai:
     mock: false
     base-url: https://api.deepseek.com
-    api-key: ${LLM_API_KEY}
+    api-key: ${DEEPSEEK_API_KEY}
     model: deepseek-chat
 ```
 
@@ -48,7 +48,7 @@ mvn -f examples/spring-boot-demo-237/pom.xml test
 mvn -f examples/spring-boot-demo-237/pom.xml spring-boot:run
 ```
 
-打开 <http://localhost:8081/chat.html>（与 2.7 示例同一页面，只用相对路径）。
+打开 <http://localhost:8081/chat.html>（与 2.7 示例同一页面；页面里的 API 前缀统一为 `/api/ai/chat`）。
 
 如果哪天有人把 `META-INF/spring.factories` 删了，`EndpointSmokeTest` 会直接失败——这是 2.3–2.6 兼容性的守门测试。
 
@@ -57,7 +57,7 @@ mvn -f examples/spring-boot-demo-237/pom.xml spring-boot:run
 - JDK 8。
 - Spring Boot 2.3.x–2.7.x（starter 0.1.1 起；0.1.0 仅支持 2.7.x）。
 - 不引入 WebFlux。
-- API Key 只从环境变量读取。
+- API Key 建议从环境变量读取。
 - 示例默认 `nova.ai.endpoint.enabled=true`，仅用于本地演示。
 
 ## 验收标准

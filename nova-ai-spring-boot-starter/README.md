@@ -7,12 +7,12 @@
 - 为 Spring Boot 2.3–2.7 提供自动配置（`@Configuration` + `@AutoConfigureAfter`；`AutoConfiguration.imports` 与 `spring.factories` 双注册）。
 - 注册 `nova.ai.*` 配置项（`NovaAiProperties`）。
 - 按需注册 `/api/ai/chat/*` 端点（默认关闭）。
-- 把 core 的 SPI 与 Spring Bean 连接起来，用户已有 Bean 不覆盖（`@ConditionalOnMissingBean`）。
+- 把 core 的 SPI 与 Spring Bean 连接起来；自定义 `LlmClient` / `ChatSessionStore` 不覆盖，自定义 `ChatGateway` 需 `@Primary`。
 
 ## 非职责
 
 - 不实现 SSE 生命周期与调度（在 `nova-ai-core`）。
-- 不实现模型调用（通过 `LlmClient` SPI）。
+- 不实现模型调用；模型客户端由 core 的 `LlmClient` 提供，starter 只负责装配。
 - 不做安全认证；鉴权交给使用方的 Spring Security 或网关。
 - 不引入 WebFlux。
 

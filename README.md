@@ -4,8 +4,8 @@ JDK8 / Spring Boot 2.3–2.7 的 SSE 对话生命周期 Starter。不升级 JDK�
 
 > **Status: 0.1.0 与 0.1.1 均已发布到 Maven Central。**
 > 推荐 `io.github.everwynn:nova-ai-chat-spring-boot-starter:0.1.1`：支持 Spring Boot 2.3.x–2.7.x（新增 `spring.factories` 注册）；0.1.0 仅支持 2.7.x。
-> 17 个自动化测试 + 1 个 2.3.7 冒烟测试通过；SSE 流式、停止生成、刷新回显已在浏览器实测。API 仍可能调整，暂不建议直接用于生产。
-> 如果这个方向对你有用，请通过 Issue 或 Discussions 告诉我你的场景。
+> 截至 0.1.1：17 个自动化测试 + 1 个 2.3.7 冒烟测试通过；SSE 流式、停止生成、刷新回显已在浏览器实测。0.x API 仍可能调整，暂不建议直接用于生产。
+> 如果这个方向对你有用，请通过 Issue 告诉我你的场景。
 
 > **第一次接入？** 直接跳到 [Quick start](#quick-start)。不需要写 Controller：加依赖、打开两个开关、用 `/api/ai/chat/online` 自检，再用 `EventSource` 连接。完整可运行页面见 [示例 chat.html](examples/spring-boot-demo/src/main/resources/static/chat.html)。
 
@@ -22,6 +22,7 @@ JDK8 / Spring Boot 2.3–2.7 的 SSE 对话生命周期 Starter。不升级 JDK�
 - [What it does](#what-it-does)
 - [What it will NOT do](#what-it-will-not-do)
 - [Who it's for](#who-its-for)
+- [Who it's NOT for](#who-its-not-for)
 - [Compatibility](#compatibility)
 - [Design notes](#design-notes)
 - [Repository status](#repository-status)
@@ -84,13 +85,15 @@ JDK8 / Spring Boot 2.3–2.7 的 SSE 对话生命周期 Starter。不升级 JDK�
 - 事件协议：`start` / `delta` / `end` / `stopped` / `error`，外加 `connect` / `ping`；统一 `message` 事件 + `type` 字段。
 - 模型客户端：`LlmClient` SPI，内置 OpenAI 兼容实现与 Mock 实现（`nova.ai.mock=true` 可离线演示）。
 - 自动配置：Boot 2.3–2.7 双注册（`AutoConfiguration.imports` + `spring.factories`），两级开关。
-- 可选端点：9 个 HTTP 端点，`nova.ai.endpoint.enabled=true` 才暴露；默认不装配、不覆盖用户已有 Bean。
+- 可选端点：9 个 HTTP 端点，`nova.ai.endpoint.enabled=true` 才暴露；两级开关默认关闭；自定义 `LlmClient` / `ChatSessionStore` 不会被覆盖，自定义 `ChatGateway` 需标 `@Primary`。
+
+---
 
 ## What it will NOT do
 
 - 不做 RAG / Agent / Tool Calling。
 - 不做模型路由 / AI 网关。
-- 不做前端 UI。
+- 不做产品级前端 UI；示例工程提供一个可复制的联调页。
 - 不做托管服务。
 - 不承诺 SLA，不承诺长期维护（验证阶段）。
 
@@ -99,7 +102,7 @@ JDK8 / Spring Boot 2.3–2.7 的 SSE 对话生命周期 Starter。不升级 JDK�
 ## Who it's for
 
 - 仍在 JDK8 / Spring Boot 2.3–2.7 的存量 Spring MVC 项目。
-- 已经有模型调用方式（自研 HttpClient、AI4J、公司网关），只缺 SSE 治理。
+- 已有模型调用方式（自研 HttpClient、AI4J、公司网关），只缺 SSE 治理；或者没有现成客户端，但接受 OpenAI 兼容接口。
 - 不想引入完整 AI 框架，想保持低锁定。
 - 需要会话、停止、心跳、断线、队列这些生产细节。
 
@@ -121,11 +124,11 @@ JDK8 / Spring Boot 2.3–2.7 的 SSE 对话生命周期 Starter。不升级 JDK�
 | Servlet | `javax.servlet` 3.1+ |
 | Web 栈 | Spring MVC（不要求 WebFlux） |
 | 模型服务 | OpenAI 兼容（OpenAI / DeepSeek / 通义兼容 / vLLM / Ollama） |
-| 构建 | Maven |
+| 构建 | 项目自身用 Maven；使用方可用 Maven 或 Gradle |
 
 不支持的组合：
 
-- **Spring Boot 2.3.x – 2.6.x**：需要 0.1.1 及以上（走 `spring.factories`）。0.1.0 在这些版本下**启动正常、无任何报错，但 `/api/ai/chat/*` 全部 404**。
+- **0.1.0 + Spring Boot 2.3.x – 2.6.x**：不支持，需升级到 0.1.1+（走 `spring.factories`）；0.1.0 在这些版本下**启动正常、无任何报错，但 `/api/ai/chat/*` 全部 404**。
 - **Spring Boot 2.2 及以下**：未适配。
 - **Spring Boot 3.x**：`javax.servlet` → `jakarta.servlet`，需另发适配版。
 - **WebFlux**、**JDK 7 及以下**。
@@ -171,26 +174,22 @@ nova-ai-core                       (SSE lifecycle, session, scheduler, SPI)
 
 | 内容 | 状态 |
 |---|---|
-| README / 文档 | 已写；README 含完整接入步骤，`docs/` 扩展文档已补齐（未纳入版本控制） |
+| README / 模块文档 | README 覆盖接入步骤；core、starter、examples 各有模块文档 |
 | `nova-ai-core` | 已实现：模型、SPI、SSE 抽象、会话存储、调度、停止收尾 |
 | `nova-ai-spring-boot-starter` | 已实现：properties、自动配置、9 个端点；发布 artifact 名为 `nova-ai-chat-spring-boot-starter` |
-| examples | `spring-boot-demo` 已实现并可运行；`plain-html`、`vue-chat` 计划中 |
+| examples | `spring-boot-demo` 与 `spring-boot-demo-237` 已实现并可运行；其余示例见 Roadmap |
 | 自动化测试 | 17 个通过（core 12 + starter 5）；另有 2.3.7 冒烟测试 1 个 |
 | Boot 兼容验证 | 2.3.7 与 2.7.18 均跑通（示例在 `examples/`） |
-| 浏览器实测 | 流式 / 停止（22ms 收尾）/ 刷新回显，通过 |
+| 浏览器实测 | 流式 / 停止 / 刷新回显，通过 |
 | LICENSE / NOTICE | 已添加（Apache-2.0） |
 | Maven 发布 | 已发布 0.1.0 与 0.1.1 到 Maven Central（parent + core + starter） |
-| CI | 未配置 |
-
-实现由参考工程 `nova-chat-single`（53 个测试、9 个端点、零第三方 SDK）抽取而来，在独立仓库中重写并补充了停止语义修复。
+| CI | 未配置 GitHub Actions |
 
 ---
 
 ## Roadmap
 
-- [ ] 需求验证（进行中，D10–D14 访谈）
-- [x] Demo 分镜脚本（验证文档）
-- [ ] 录制 48 秒 demo + 12 秒 GIF + 3 张截图
+- [ ] 需求验证（进行中）
 - [x] 抽取 `nova-ai-core`
 - [x] 写 Starter 自动配置与 properties
 - [x] `spring-boot-demo` 示例
@@ -198,9 +197,6 @@ nova-ai-core                       (SSE lifecycle, session, scheduler, SPI)
 - [x] Maven Central 发布（0.1.0，2026-11-26）
 - [x] Boot 2.3–2.6 兼容（`spring.factories`，0.1.1）
 - [x] Maven Central 发布（0.1.1）
-- [x] 兼容性矩阵（本地 `docs/compatibility.md`）
-- [x] 生产检查清单（本地 `docs/production-checklist.md`）
-- [x] Boot 3 迁移指南（本地 `docs/migration-boot3.md`，规划性文档）
 
 ---
 
@@ -237,9 +233,11 @@ Gradle：
 implementation 'io.github.everwynn:nova-ai-chat-spring-boot-starter:0.1.1'
 ```
 
-`nova-ai-core` 作为传递依赖自动引入；父 POM `nova-ai-chat-parent` 由 Maven 从中央仓库解析，业务项目**不需要**继承它。
+`nova-ai-core` 作为传递依赖自动引入；父 POM `nova-ai-chat-parent` 会作为依赖元数据从中央仓库解析，业务项目**不需要**继承它（Maven 和 Gradle 都一样）。
 
 ### 2. 配置
+
+#### 2.1 先用 mock 跑通
 
 两个开关默认都是 `false`，必须同时打开。第一次接入建议先用 `mock` 跑通，不依赖 API Key：
 
@@ -257,20 +255,62 @@ nova:
     mock: true                  # 逐字输出，不访问网络
 ```
 
-确认链路没问题后，把 `mock` 改成 `false`，补上真实模型配置：
+#### 2.2 接入 DeepSeek / 自己的模型
+
+内置了 OpenAI 兼容流式客户端。**DeepSeek 属于兼容接口，不需要自己写 HTTP 调用或 SSE 解析代码**；把 `mock` 设为 `false`，填好 `base-url`、`api-key`、`model` 即可：
 
 ```yaml
 nova:
   ai:
+    enabled: true
+    endpoint:
+      enabled: true
     mock: false
     base-url: https://api.deepseek.com
-    api-key: ${LLM_API_KEY}     # 用环境变量注入，不要提交到仓库
+    api-key: ${DEEPSEEK_API_KEY}
     model: deepseek-chat
 ```
 
-其余可选项都有默认值，先不用改：`worker-threads`、`queue-capacity`、`heartbeat-millis`、`ttl-minutes`、`max-turns`；需要时再按并发和会话量调整。
+`DEEPSEEK_API_KEY` 用环境变量注入，不要写进 YAML：
 
-> 网关地址可带或不带 `/v1`，内置客户端会按 OpenAI 兼容格式拼接 `/chat/completions`。
+```powershell
+# Windows PowerShell（设置后在同一窗口启动应用）
+$env:DEEPSEEK_API_KEY="sk-..."
+mvn spring-boot:run
+```
+
+```bash
+# macOS / Linux
+export DEEPSEEK_API_KEY=sk-...
+mvn spring-boot:run
+```
+
+IntelliJ IDEA：Run/Debug Configurations → Environment variables 填 `DEEPSEEK_API_KEY=sk-...`。Gradle 项目把启动命令换成 `./gradlew bootRun`。
+
+API Key 放在后端环境变量、配置中心或密钥管理系统，不要提交到仓库或下发浏览器；前端只调用你自己的 `/api/ai/chat/*`。
+
+换其他兼容服务通常只改 `base-url`、`model`、`api-key` 三项：
+
+| 模型服务 | `base-url` | `model` | 说明 |
+|---|---|---|---|
+| DeepSeek | `https://api.deepseek.com` | `deepseek-chat` | 也允许写 `.../v1` |
+| OpenAI | `https://api.openai.com` | 按服务商文档填 | 需要对应 API Key |
+| vLLM / Ollama | 你的本地地址，如 `http://localhost:11434` | 你拉取的模型名 | 本地无鉴权也要给 `api-key` 填一个非空值（如 `ollama`） |
+
+> 内置客户端会自动拼 `/v1/chat/completions`；`base-url` 写到根地址或 `/v1` 即可，不要带 `/chat/completions`。
+>
+> 它只发送 `model` / `stream` / `messages`，只读取 `delta.content`；需要 `temperature`、`tools`、`reasoning_content` 等字段时，实现 `LlmClient`。
+
+配置或上游出错时，不会静默失败；启动失败或 SSE 的 `error` 事件会给出原因：
+
+- 启动报 `Could not resolve placeholder 'DEEPSEEK_API_KEY'`：环境变量没设置，或 IDE 没把变量传给启动进程；
+- SSE error 提示 `nova.ai.xxx 未配置`：`mock` 已为 `false`，但对应的 `base-url` / `api-key` / `model` 是空值；
+- `HTTP 401/403`：Key 无效、过期或无权限，错误内容会带上游响应体（截断）；
+- `HTTP 404`（常见原因）：`base-url` 写成了完整的 `/v1/chat/completions`，只写到根地址或 `/v1`。
+
+如果你要接的是**非 OpenAI 兼容**接口（自定义签名 / Header、私有协议、需要按用户动态换 Key），实现 `LlmClient` 并注册为 Bean，内置客户端会自动退让；RAG / Tool Calling 也不在 Starter 范围内。
+
+其余可选项都有默认值，先不用改；完整清单见 [配置项速查](#配置项速查)。
 
 ### 3. 启动并自检
 
@@ -358,6 +398,41 @@ fetch('/api/ai/chat/session/' + encodeURIComponent(sessionId) + '/clear', { meth
 
 `stop` 只能停止当前正在生成的回答；没有生成任务时返回 `code=1`（`当前会话没有生成中的回答`）。`sessionId` 在 `send` 时为空会默认取 `clientId`，后续 `stop` / `history` / `clear` 必须使用同一个 ID。
 
+### 联调测试页（可选）
+
+**不是 Starter 自带页面**：加完依赖后访问 `/chat.html` 不会自动出现。需要现成 UI 时，可以把本仓库示例页复制到自己项目的静态目录，仅用于本地联调。下面的命令里，`path\to\nova-ai-chat-starter` / `path/to/nova-ai-chat-starter` 要换成你克隆仓库的实际路径。
+
+Windows PowerShell：
+
+```powershell
+New-Item -ItemType Directory -Force 'src\main\resources\static' | Out-Null
+Copy-Item 'path\to\nova-ai-chat-starter\examples\spring-boot-demo\src\main\resources\static\chat.html' `
+          'src\main\resources\static\chat-test.html'
+```
+
+macOS / Linux：
+
+```bash
+mkdir -p src/main/resources/static
+cp path/to/nova-ai-chat-starter/examples/spring-boot-demo/src/main/resources/static/chat.html \
+   src/main/resources/static/chat-test.html
+```
+
+前提是 `nova.ai.enabled=true` 且 `nova.ai.endpoint.enabled=true`。启动后访问：
+
+```text
+http://localhost:8080/chat-test.html
+```
+
+页面支持连接状态、发送、停止、历史回显和清空。先保持 `mock: true` 可以验证 SSE 链路；要验证 DeepSeek 时再改 `mock: false` 并配置好 Key，否则页面里看到的是固定演示文案。
+
+注意事项：
+
+- 页面本身没有鉴权，不要部署到生产；生产环境删除，或用 Spring Security 只在开发环境放行。
+- 项目设置了 `server.servlet.context-path` 时，访问地址也要带前缀，并把页面里的 `var API = '/api/ai/chat';` 改成 `var API = 'api/ai/chat';`（去掉开头的 `/`）。
+- 页面通过 `EventSource` 连接，不能自定义 Header；项目有登录鉴权时，用 Cookie / Session 或网关放行，不要把 API Key 写进页面。
+- 2.3.7 兼容示例里也有同名页面，见 [examples/README.md](examples/README.md)。
+
 ### 事件协议
 
 所有事件都走 SSE 的 `message`，`data` 是 JSON，前端按 `type` 分发：
@@ -372,7 +447,7 @@ fetch('/api/ai/chat/session/' + encodeURIComponent(sessionId) + '/clear', { meth
 | `stopped` | 已生成部分 | 结束，标记「已停止」 |
 | `error` | 错误信息 | 结束并提示错误 |
 
-`start` 一定先于 `delta`；`end` 与 `stopped` 互斥；`error` 之后不会再有 `delta`。
+`start` 一定先于 `delta`；`end` 与 `stopped` 互斥；`error` 之后不会再有 `delta`。每个事件还带 `timestamp`（毫秒时间戳），前端通常忽略。
 
 ### 端点
 
@@ -408,12 +483,39 @@ fetch('/api/ai/chat/session/' + encodeURIComponent(sessionId) + '/clear', { meth
 | Spring Boot 2.3–2.6 | 用 **0.1.1+**（走 `spring.factories`）；0.1.0 在这些版本下启动正常但端点全部 404（无报错） |
 | Spring Boot 3.x | **不支持**：`javax.servlet` → `jakarta.servlet`，需另发适配版 |
 | Web 栈 | 仅 Spring MVC；WebFlux 项目不适用 |
-| 鉴权 | 端点不带鉴权；`EventSource` 不能自定义 Header，需用 Cookie 或网关兜住 |
+| 鉴权 | Starter 本身不带鉴权；引入 Spring Security 后端点受其过滤链保护，需按需放行。`EventSource` 不能自定义 Header，需用 Cookie 或网关兜住 |
+| CSRF | 启用 Spring Security 时，`POST /send`、`/stop` 等需要 CSRF token 或仅对开发环境豁免；不要直接全局关闭 CSRF |
 | 跨域 | 前后端不同源时，需给 `/api/ai/chat/**` 配 CORS；带 Cookie 时 `EventSource` 用 `withCredentials: true`，服务端不能返回 `Access-Control-Allow-Origin: *` |
 | 多实例 | 默认内存会话，不跨实例共享；实现 `ChatSessionStore` 换 Redis / DB |
 | 反向代理 | Nginx 需 `proxy_buffering off`，`proxy_read_timeout` 大于心跳间隔 |
 | 线程池 | 队列满时 `send` 返回「服务繁忙」，按并发调 `worker-threads` / `queue-capacity` |
 | 国内镜像 | 镜像同步 Central 有延迟，拉不到时可临时指定 `https://repo1.maven.org/maven2` |
+
+### 配置项速查
+
+以下配置均使用 `nova.ai` 前缀；`mock=false` 时，`base-url`、`api-key`、`model` 必填。
+
+| 配置 | 默认值 | 说明 |
+|---|---|---|
+| `nova.ai.enabled` | `false` | 总开关；关闭时不装配核心 Bean |
+| `nova.ai.endpoint.enabled` | `false` | 是否注册 `/api/ai/chat/*` |
+| `nova.ai.mock` | `false` | 本地演示，不访问网络 |
+| `nova.ai.mock-interval-millis` | `40` | Mock 逐字输出间隔（毫秒） |
+| `nova.ai.base-url` | 空 | OpenAI 兼容服务根地址；可带 `/v1` |
+| `nova.ai.api-key` | 空 | Bearer Key；建议用环境变量或密钥管理注入 |
+| `nova.ai.model` | 空 | 模型名 |
+| `nova.ai.system-prompt` | 空 | 可选系统提示词，会拼在历史消息前 |
+| `nova.ai.max-turns` | `10` | 每个会话保留的历史轮数 |
+| `nova.ai.ttl-minutes` | `120` | 会话空闲过期时间（分钟） |
+| `nova.ai.max-sessions` | `1000` | 内存会话上限；仅内置内存存储生效 |
+| `nova.ai.session-store` | `memory` | 内置只识别 `memory`；配成其他值时必须提供自定义 `ChatSessionStore` Bean，否则启动失败 |
+| `nova.ai.worker-threads` | `4` | 生成线程数 |
+| `nova.ai.queue-capacity` | `200` | 有界队列长度；满后返回「服务繁忙」 |
+| `nova.ai.stop-mode` | `hard` | `hard` 尝试断开上游；`soft` 只丢弃迟到增量 |
+| `nova.ai.sse-timeout-millis` | `0` | SSE 超时（毫秒）；`0` 表示不超时 |
+| `nova.ai.heartbeat-millis` | `15000` | 心跳间隔（毫秒） |
+
+`spring.mvc.async.request-timeout: -1` 不是 `nova.ai` 配置，但建议设置，避免容器层提前结束 SSE。
 
 ### 自定义接入（方式 B）
 
@@ -453,7 +555,7 @@ mvn spring-boot:run
 
 打开 <http://localhost:8080/chat.html>（默认 mock 模式，不需要 API Key）。2.3.7 兼容示例见 [examples/README.md](examples/README.md)。
 
-完整配置项、事件协议、Redis 存储与自定义事件出口见 `docs/quickstart.md`（本地扩展文档，当前未纳入版本控制）。
+完整配置项见 [配置项速查](#配置项速查)。
 
 ---
 
@@ -462,12 +564,6 @@ mvn spring-boot:run
 - [nova-ai-core/README.md](nova-ai-core/README.md)：核心模块结构与设计。
 - [nova-ai-spring-boot-starter/README.md](nova-ai-spring-boot-starter/README.md)：Starter 配置与端点。
 - [examples/README.md](examples/README.md)：示例运行方式。
-- `docs/quickstart.md`：完整配置参考、事件协议、Redis 存储与自定义事件出口（本地扩展文档，当前未纳入版本控制）。
-- `docs/configuration.md`：全部配置项与失败表现（本地）。
-- `docs/compatibility.md`：版本矩阵、双注册机制、404 排查（本地）。
-- `docs/production-checklist.md`：上线前检查清单（本地）。
-- `docs/migration-boot3.md`：Boot 3 迁移规划（本地）。
-- `docs/release-process.md`：GitHub 建仓、打 tag、Maven Central 发布全流程（同上）。
 
 ---
 
