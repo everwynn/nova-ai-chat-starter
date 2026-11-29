@@ -83,6 +83,10 @@ public class NovaAiChatController {
         if (message.length() > MAX_MESSAGE_LENGTH) {
             return Result.fail("message 超长（上限 " + MAX_MESSAGE_LENGTH + " 字符）");
         }
+        // 回答只通过 SSE 推送，未连接时生成会静默丢失，直接拒绝避免假成功
+        if (!gateway.isOnline(clientId)) {
+            return Result.fail("clientId 未连接，请先建立 SSE 连接");
+        }
         try {
             engine.send(clientId, sessionId, message);
         } catch (RejectedExecutionException e) {

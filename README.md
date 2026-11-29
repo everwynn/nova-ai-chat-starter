@@ -331,6 +331,8 @@ curl http://localhost:8080/api/ai/chat/online
 Invoke-RestMethod http://localhost:8080/api/ai/chat/online
 ```
 
+用 `curl` 自测 `POST /send` 这类带 JSON 请求体的接口时，Windows PowerShell 会剥离 `-d '{"..."}'` 里的双引号，服务端收到非法 JSON 返回 400。把请求体写进无 BOM 的 UTF-8 文件再 `--data-binary @body.json`，或直接用联调页；浏览器的 `fetch` 不受影响。
+
 如果这里 404，先查版本与两个开关，见 [接入前必看](#接入前必看)。
 
 ### 4. 前端最小接入
@@ -475,9 +477,9 @@ http://localhost:8080/chat-test.html
 {"clientId":"c-1","sessionId":"s-1","message":"你好"}
 ```
 
-调用顺序必须是：先 `GET /connect/{clientId}` 建立 SSE，再 `POST /send`；`send` 会立即返回 `code=0`，回答通过 SSE 推送，不在 HTTP 响应里。`send` 的 `clientId` 必须是已连接的 ID，否则生成结果没有出口。
+调用顺序必须是：先 `GET /connect/{clientId}` 建立 SSE，再 `POST /send`；`send` 会立即返回 `code=0`，回答通过 SSE 推送，不在 HTTP 响应里。`send` 的 `clientId` 必须处于已连接状态，未连接时返回 `code=1`（「clientId 未连接」），不会触发生成。
 
-约束：`clientId` / `sessionId` 匹配 `[A-Za-z0-9_-]{1,64}`；`message` 非空且不超过 4000 字符；`sessionId` 为空时默认取 `clientId`。响应统一为 `Result`，`code=0` 成功，`code=1` 表示业务失败（重复发送、队列已满、参数不合法）。
+约束：`clientId` / `sessionId` 匹配 `[A-Za-z0-9_-]{1,64}`；`message` 非空且不超过 4000 字符；`sessionId` 为空时默认取 `clientId`。响应统一为 `Result`，`code=0` 成功，`code=1` 表示业务失败（重复发送、未连接、队列已满、参数不合法）。
 
 ### 接入前必看
 
