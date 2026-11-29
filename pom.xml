@@ -14,7 +14,7 @@
 
     <groupId>io.github.everwynn</groupId>
     <artifactId>nova-ai-chat-parent</artifactId>
-    <version>0.1.1</version>
+    <version>0.1.2</version>
     <packaging>pom</packaging>
 
     <name>Nova AI Chat Starter</name>

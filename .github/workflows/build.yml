@@ -29,7 +29,7 @@ jobs:
       - name: Test core, starter and 2.7 example
         run: mvn -B test
 
-      # 2.3.7 示例是独立工程，固定依赖 0.1.1。
+      # 2.3.7 示例是独立工程，固定依赖 nova.ai.version（与根 POM 版本一致）。
       # 先安装当前源码到本地仓库，保证它测的是本次提交而不是 Central 上的已发布版本。
       - name: Install current artifacts to local repository
         run: mvn -B -DskipTests install

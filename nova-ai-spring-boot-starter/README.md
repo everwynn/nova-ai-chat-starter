@@ -1,6 +1,6 @@
 # nova-ai-chat-spring-boot-starter
 
-> 状态：0.1.0 与 0.1.1 均已发布到 Maven Central（0.1.1 支持 Spring Boot 2.3–2.7）。
+> 状态：0.1.0 / 0.1.1 / 0.1.2 均已发布到 Maven Central（0.1.1 起支持 Spring Boot 2.3–2.7）。
 
 ## 职责
 

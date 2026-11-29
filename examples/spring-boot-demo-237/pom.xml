@@ -14,14 +14,14 @@
 
     <groupId>io.github.everwynn</groupId>
     <artifactId>nova-ai-chat-demo-237</artifactId>
-    <version>0.1.1</version>
+    <version>0.1.2</version>
     <packaging>jar</packaging>
     <name>Nova AI Chat Demo (Spring Boot 2.3.7)</name>
     <description>验证 Starter 在只认 spring.factories 的 Spring Boot 2.3.7 下能否注册端点</description>
 
     <properties>
         <java.version>1.8</java.version>
-        <nova.ai.version>0.1.1</nova.ai.version>
+        <nova.ai.version>0.1.2</nova.ai.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 

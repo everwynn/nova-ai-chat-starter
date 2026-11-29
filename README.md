@@ -5,9 +5,9 @@
 
 JDK8 / Spring Boot 2.3–2.7 的 SSE 对话生命周期 Starter。不升级 JDK，不引入完整 AI 框架，把连接、会话、停止、心跳和有界队列管好。
 
-> **Status: 0.1.0 与 0.1.1 均已发布到 Maven Central。**
-> 推荐 `io.github.everwynn:nova-ai-chat-spring-boot-starter:0.1.1`：支持 Spring Boot 2.3.x–2.7.x（新增 `spring.factories` 注册）；0.1.0 仅支持 2.7.x。
-> 截至 0.1.1：17 个自动化测试 + 1 个 2.3.7 冒烟测试通过；SSE 流式、停止生成、刷新回显已在浏览器实测。0.x API 仍可能调整，暂不建议直接用于生产。
+> **Status: 0.1.0 / 0.1.1 / 0.1.2 均已发布到 Maven Central。**
+> 推荐 `io.github.everwynn:nova-ai-chat-spring-boot-starter:0.1.2`：支持 Spring Boot 2.3.x–2.7.x；0.1.1 起修复 Boot 2.3–2.6 自动配置不加载，0.1.2 起未连接的 `send` 直接返回失败。
+> 截至 0.1.2：18 个自动化测试 + 1 个 2.3.7 冒烟测试通过；SSE 流式、停止生成、刷新回显已在浏览器实测。0.x API 仍可能调整，暂不建议直接用于生产。
 > 如果这个方向对你有用，请通过 Issue 告诉我你的场景。
 
 > **第一次接入？** 直接跳到 [Quick start](#quick-start)。不需要写 Controller：加依赖、打开两个开关、用 `/api/ai/chat/online` 自检，再用 `EventSource` 连接。完整可运行页面见 [示例 chat.html](examples/spring-boot-demo/src/main/resources/static/chat.html)。
@@ -181,11 +181,11 @@ nova-ai-core                       (SSE lifecycle, session, scheduler, SPI)
 | `nova-ai-core` | 已实现：模型、SPI、SSE 抽象、会话存储、调度、停止收尾 |
 | `nova-ai-spring-boot-starter` | 已实现：properties、自动配置、9 个端点；发布 artifact 名为 `nova-ai-chat-spring-boot-starter` |
 | examples | `spring-boot-demo` 与 `spring-boot-demo-237` 已实现并可运行；其余示例见 Roadmap |
-| 自动化测试 | 17 个通过（core 12 + starter 5）；另有 2.3.7 冒烟测试 1 个 |
+| 自动化测试 | 18 个通过（core 12 + starter 6）；另有 2.3.7 冒烟测试 1 个 |
 | Boot 兼容验证 | 2.3.7 与 2.7.18 均跑通（示例在 `examples/`） |
 | 浏览器实测 | 流式 / 停止 / 刷新回显，通过 |
 | LICENSE / NOTICE | 已添加（Apache-2.0） |
-| Maven 发布 | 已发布 0.1.0 与 0.1.1 到 Maven Central（parent + core + starter） |
+| Maven 发布 | 已发布 0.1.0 / 0.1.1 / 0.1.2 到 Maven Central（parent + core + starter） |
 | CI | GitHub Actions：JDK 8 测试 + 2.3.7 冒烟 + 版本一致性校验 |
 
 ---
@@ -201,14 +201,16 @@ nova-ai-core                       (SSE lifecycle, session, scheduler, SPI)
 - [x] Boot 2.3–2.6 兼容（`spring.factories`，0.1.1）
 - [x] Maven Central 发布（0.1.1）
 - [x] GitHub Actions CI（JDK 8 + 2.3.7 冒烟）
+- [x] 冷启动验收修复：未连接 `clientId` 的 `send` 返回失败（0.1.2）
+- [x] Maven Central 发布（0.1.2）
 
 ---
 
 ## Quick start
 
-`0.1.1` 已发布到 Maven Central，业务项目直接引依赖即可，不需要先本地 `install`。
+`0.1.2` 已发布到 Maven Central，业务项目直接引依赖即可，不需要先本地 `install`。
 
-> **前置条件：JDK 8 + Spring Boot 2.3.x–2.7.x（推荐 0.1.1；0.1.0 仅支持 2.7.x）。** Spring Boot 2.3–2.6 必须用 0.1.1+，0.1.0 在这些版本下不会加载自动配置（`AutoConfiguration.imports` 机制 2.7 才引入），端点会静默 404；Spring Boot 3.x 因 `jakarta.servlet` 不兼容。
+> **前置条件：JDK 8 + Spring Boot 2.3.x–2.7.x（推荐 0.1.2；0.1.0 仅支持 2.7.x）。** Spring Boot 2.3–2.6 必须用 0.1.1+，0.1.0 在这些版本下不会加载自动配置（`AutoConfiguration.imports` 机制 2.7 才引入），端点会静默 404；Spring Boot 3.x 因 `jakarta.servlet` 不兼容。
 
 **先选接入方式：**
 
@@ -227,14 +229,14 @@ Maven：
 <dependency>
   <groupId>io.github.everwynn</groupId>
   <artifactId>nova-ai-chat-spring-boot-starter</artifactId>
-  <version>0.1.1</version>
+  <version>0.1.2</version>
 </dependency>
 ```
 
 Gradle：
 
 ```groovy
-implementation 'io.github.everwynn:nova-ai-chat-spring-boot-starter:0.1.1'
+implementation 'io.github.everwynn:nova-ai-chat-spring-boot-starter:0.1.2'
 ```
 
 `nova-ai-core` 作为传递依赖自动引入；父 POM `nova-ai-chat-parent` 会作为依赖元数据从中央仓库解析，业务项目**不需要**继承它（Maven 和 Gradle 都一样）。
