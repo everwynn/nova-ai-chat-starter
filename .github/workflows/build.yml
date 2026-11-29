@@ -17,6 +17,14 @@ jobs:
           java-version: '8'
           cache: maven
 
+      # 2.3.7 示例固定依赖 nova.ai.version。版本不一致时，冒烟测试会测到旧版本，直接失败。
+      - name: Check version consistency
+        run: |
+          ROOT_VERSION=$(mvn -B -q help:evaluate -Dexpression=project.version -DforceStdout)
+          DEMO_VERSION=$(grep -oP '(?<=<nova.ai.version>)[^<]+' examples/spring-boot-demo-237/pom.xml)
+          echo "root=$ROOT_VERSION, 2.3.7 demo=$DEMO_VERSION"
+          test "$ROOT_VERSION" = "$DEMO_VERSION"
+
       # 根 reactor：core + starter + Spring Boot 2.7 示例
       - name: Test core, starter and 2.7 example
         run: mvn -B test

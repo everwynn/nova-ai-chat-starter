@@ -1,5 +1,8 @@
 # Nova AI Chat Starter
 
+[![build](https://github.com/Everwynn/nova-ai-chat-starter/actions/workflows/build.yml/badge.svg)](https://github.com/Everwynn/nova-ai-chat-starter/actions/workflows/build.yml)
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.everwynn/nova-ai-chat-spring-boot-starter)](https://central.sonatype.com/artifact/io.github.everwynn/nova-ai-chat-spring-boot-starter)
+
 JDK8 / Spring Boot 2.3–2.7 的 SSE 对话生命周期 Starter。不升级 JDK，不引入完整 AI 框架，把连接、会话、停止、心跳和有界队列管好。
 
 > **Status: 0.1.0 与 0.1.1 均已发布到 Maven Central。**
@@ -183,7 +186,7 @@ nova-ai-core                       (SSE lifecycle, session, scheduler, SPI)
 | 浏览器实测 | 流式 / 停止 / 刷新回显，通过 |
 | LICENSE / NOTICE | 已添加（Apache-2.0） |
 | Maven 发布 | 已发布 0.1.0 与 0.1.1 到 Maven Central（parent + core + starter） |
-| CI | GitHub Actions：JDK 8 跑 core / starter / 2.7 示例测试 + 2.3.7 冒烟 |
+| CI | GitHub Actions：JDK 8 测试 + 2.3.7 冒烟 + 版本一致性校验 |
 
 ---
 
