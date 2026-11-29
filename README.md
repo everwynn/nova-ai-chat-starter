@@ -183,7 +183,7 @@ nova-ai-core                       (SSE lifecycle, session, scheduler, SPI)
 | 浏览器实测 | 流式 / 停止 / 刷新回显，通过 |
 | LICENSE / NOTICE | 已添加（Apache-2.0） |
 | Maven 发布 | 已发布 0.1.0 与 0.1.1 到 Maven Central（parent + core + starter） |
-| CI | 未配置 GitHub Actions |
+| CI | GitHub Actions：JDK 8 跑 core / starter / 2.7 示例测试 + 2.3.7 冒烟 |
 
 ---
 
@@ -197,6 +197,7 @@ nova-ai-core                       (SSE lifecycle, session, scheduler, SPI)
 - [x] Maven Central 发布（0.1.0，2026-11-26）
 - [x] Boot 2.3–2.6 兼容（`spring.factories`，0.1.1）
 - [x] Maven Central 发布（0.1.1）
+- [x] GitHub Actions CI（JDK 8 + 2.3.7 冒烟）
 
 ---
 
